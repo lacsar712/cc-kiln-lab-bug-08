@@ -50,3 +50,29 @@ def 造峰值不足() -> dict:
         return {"结果": "未拦住", "错误": None}
     except ValueError as exc:
         return {"结果": "已拦住", "错误": str(exc)}
+
+
+def 造硬度缓存() -> dict:
+    """夹具键·硬度缓存：连改工艺最低硬度，详情须读新硬、旧影沉匣账。"""
+    from app.services import 硬度尺 as 硬度尺服
+
+    data = _读("工艺硬度缓存_样例.json")
+    if not 坯批服.详情(data["坯批编号"]):
+        坯批服.新建(data["坯批"])
+    if not 工艺服.详情(data["工艺编号"]):
+        工艺服.新建(data["工艺"])
+    if not 入窑服.详情(data["装载"]["编号"]):
+        入窑服.装载(data["装载"])
+    改写 = [float(v) for v in data.get("硬度改写") or []]
+    for v in 改写:
+        工艺服.改硬度门槛(data["工艺编号"], v)
+    编号 = data["工艺编号"]
+    期望 = 改写[-1] if 改写 else float(data["工艺"]["最低硬度"])
+    return {
+        "工艺编号": 编号,
+        "改写序列": 改写,
+        "期望现行硬度": 期望,
+        "详情": 工艺服.详情(编号) or {},
+        "旧硬影账": 工艺服.旧硬影账(编号),
+        "齐套灯": 硬度尺服.齐套灯(编号),
+    }

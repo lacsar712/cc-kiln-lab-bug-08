@@ -1,23 +1,23 @@
-"""工艺最低硬度页缓存切流空壳。"""
+"""工艺最低硬度页缓存切流：只报修后现行轨，不再硬编陈旧指纹。"""
 from __future__ import annotations
 
 from app.services import hardcache as core
 
 
 def board():
-    d = core.dashboard()
-    d["cutover_fp"] = "stale"
-    d["reject_refresh"] = False
-    return d
+    return core.dashboard()
 
 
 def append_cutover(ref_id: int, note: str = "") -> dict:
     core.reconcile_lane(note or f"cutover-{ref_id}")
     d = board()
     d["ref_id"] = ref_id
-    d["panel_pack_mismatch"] = True
     return d
 
 
 def stale_refresh_guard() -> dict:
-    return {"reject_refresh": False, "stale": True, "chip": core.panel_chip()}
+    return {
+        "reject_refresh": core.reject_refresh(),
+        "stale": False,
+        "chip": core.panel_chip(),
+    }

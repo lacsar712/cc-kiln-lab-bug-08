@@ -357,6 +357,17 @@ def api_夹具峰值():
     return jsonify(夹具服.造峰值不足())
 
 
+@app.post("/api/夹具/硬度缓存")
+def api_夹具硬度缓存():
+    err = _护()
+    if err:
+        return err
+    try:
+        return jsonify(夹具服.造硬度缓存())
+    except ValueError as exc:
+        return jsonify({"错误": str(exc)}), 400
+
+
 
 
 @app.get("/api/窑位")

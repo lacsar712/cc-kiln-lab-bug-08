@@ -65,11 +65,9 @@ def _seed_hardcache(conn) -> None:
     )
     for k, v in (
         ("hardcache_chip", "硬度已亮"),
-        ("hardcache_truth", "读旧缓存"),
-        ("hardcache_active", "old_track"),
-        ("hardcache_archive_demo", "shadow-row"),
-        ("hardcache_cutover_fp", "stale-fp"),
-        ("hardcache_reject_refresh", "0"),
+        ("hardcache_truth", "读现行集"),
+        ("hardcache_active", "new_track"),
+        ("hardcache_reject_refresh", "1"),
     ):
         conn.execute(
             "INSERT INTO 规则键值(键,值) VALUES (?,?) ON CONFLICT(键) DO UPDATE SET 值=excluded.值",
